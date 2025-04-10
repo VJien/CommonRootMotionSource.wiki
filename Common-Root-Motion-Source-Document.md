@@ -1,64 +1,52 @@
 
 
+## Introduction
 
-## 前言
+The Common Root Motion Source Plugin (RMS) is an extension based on the Root Motion Source in UE4's Character Movement Component, designed to simplify the application of root motion in various gameplay scenarios.
 
-Common Root Motion Source Plugin(RMS) 是基于Character Movement Component中Root Motion Source的扩展插件，目的是方便在各种游戏业务逻辑中使用
-
-> 不同于GAS中的RootMotionSource Task， RMS版本的应用范围更广，同时功能更多
-
-<!-- more -->
+> Unlike RootMotionSource Tasks in GAS (Gameplay Ability System), this RMS version has broader application scenarios and richer functionalities.
 
 
 
-## 使用方式
+## Usage Patterns
 
-使用场景大致分为2种，一种是直接执行事件同时不需要监听返回事件的，即直接调用API即可，如下图
+There are two main usage scenarios:
+
+1. **Direct API calls** without event listeners:
 
 ![image-20250409180108663](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250409180108663.png)
 
-返回的int变量是该次RMS运行的ID
+*Returns an integer ID representing the RMS instance.*
+
+
 
 ***
 
-另外一种方式是通过异步节点监听了完成或者失败事件的，如下
+2. **Asynchronous nodes** with completion/failure event listeners: 
 
 ![image-20250409180945056](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250409180945056.png)
 
-用法等同于UE其他异步节点
+1. *Usage aligns with UE's standard asynchronous nodes.*
 
+## API Details
 
+### Common Parameters
 
-以下介绍所有API的使用方式
+- **InstanceName**: Unique identifier for RMS operations.
+- **ApplyMode**: Behavior when multiple RMS instances coexist (Replace/Override by priority).
+- **Priority**: Used with ApplyMode to determine execution order.
+- **RotationSetting**: Controls rotation during RMS execution.
+- **FinishSetting**: Velocity configuration post-task completion.
+- **MovementMode**: Movement state transitions during RMS lifecycle.
+- **AccumulateMode**: Choose between Additive (combine effects) or Override (exclusive effect).
 
-## 详细API
-
-
-
-### 通用参数说明
-
-- InstanceName：每一个RMS都有一个InstanceName，可以作为参数进行查询/删除等操作
-- ApplyMode ：同一时间有多个RMS应用以后的规则，有替换/根据优先级等规则
-
-- Priorty：优先级，结合ApplyMode使用
-- RotationSetting：绝大多数节点都有的旋转设置，控制RMS运行过程中的旋转，GAS中的RMS没有控制旋转
-- FinishSetting：Task完成以后的速度设置
-- MovementMode：Task开始/结束后的MovementMode设置
-- AccumulateMode：可选择Additive或者Override模式，不能选择的均为Override模式即不可能跟其他RMS叠加作用，一般情况下有此RMS的时候，使用Additive模式的RMS效果会比较不可控
-
-
-
-### Function
+### Core Functions
 
 #### ApplyRootMotionSource_MoveToForce
 
 ![image-20250410160952613](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410160952613.png)
 
-点到点的移动
-
-StartLocation与TargetLocation需要保证高度统一性，即如果都是按照Actor中心位置计算就统一按照此位置传参
-
-- PathOffsetCurve ： 世界空间的偏移
+- Point-to-point movement with `PathOffsetCurve` for world-space trajectory adjustments.
 
 
 
@@ -66,7 +54,7 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 ![image-20250410161246089](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410161246089.png)
 
-目标点是可以更改的，最终一定会移动到目标点，被阻挡会有挤压现象
+- Supports dynamic target updates with obstacle handling.
 
 
 
@@ -76,15 +64,13 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 ![image-20250410161301438](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410161301438.png)
 
-通过配置Distance和Height做模拟跳跃，可选择Additive或者Override模式
-
-不同于
+- Simulates jumps using distance/height parameters.
 
 #### ApplyRootMotionSource_JumpForce_V2
 
 ![image-20250410161641583](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410161641583.png)
 
-确定了目标点和最高点的跳跃版本
+**V2 version** adds apex control
 
 
 
@@ -94,7 +80,7 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 ![image-20250410161815877](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410161815877.png)
 
-效果有点类似MoveToForce，但是多一个定义Z方向运动曲线形态的Curve数据，参考下图
+Uses Z-axis curve to define trajectory shape:
 
 ![image-20250410162025404](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410162025404.png)
 
@@ -110,9 +96,7 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 ![image-20250410162214985](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410162214985.png)
 
-多段式的移动，近似于多个MoveToForce合并
-
-运动路径是多段折线
+**Multi-segment path**
 
 
 
@@ -120,7 +104,7 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 ![image-20250410162329291](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410162329291.png)
 
-只传入位置的版本， 运动路劲是曲线，可通过TangentMode和InterpMode调整曲线模式
+**Curved path V2**
 
 
 
@@ -132,7 +116,7 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 ![image-20250410162537801](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410162537801.png)
 
-效果类似物理中的 AddForce的效果， 可以使用Additive模式，适合用来做播放动画的同时模拟物理的效果
+The effect is similar to that of AddForce in physics, and can be used in Additive mode, which is suitable for simulating physical effects while playing animations
 
 
 
@@ -142,7 +126,7 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 
 
-效果类似物理中的 AddRadialForce的效果， 可以使用Additive模式，适合用来做播放动画的同时模拟物理的效果
+The effect is similar to that of the addialForce in physics, and can be used in Additive mode, which is suitable for simulating physical effects while playing animations
 
 
 
@@ -151,14 +135,10 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 #### ApplyRootMotionSource_LinearConstraint
 
 ![image-20250410163448469](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410163448469.png)
+Pulled by up to 2 units in front and behind (with elastic effect)
+Defined the relationship between distance and tension by configuring the StrengthOverRange curve data
 
-被最多前后2个单位牵拉（具有弹性效果)
-
-通过配置StrengthOverRange曲线数据，定义了距离与拉力的关系
-
-> 该RMS不适合网络环境
-
-
+>This RMS is not suitable for network environments
 
 
 
@@ -166,14 +146,12 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 ![image-20250410163528557](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410163528557.png)
 
-根据动画的RootMotion数据进行运动
-
-- 动画必须带有RootMotion数据
-- 并不会播放动画，建议使用Task版本具有播放Montage的功能
 
 
+Motion based on RootMotion data from animation
 
-
+- Animation must have RootMotion data
+- It does not play animations, it is recommended to use the Task version with the function of playing Montage
 
 
 
@@ -181,7 +159,7 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 ![image-20250410163720688](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410163720688.png)
 
-基于ApplyRootMotionSource_SimpleAnimation扩展，支持了通过计算满足最终目标点到达TargetLocation的Warping效果，效果类似UE中的MotionWarping插件效果
+Based on the ApplyRootMotionSource_SimpleAnimation extension, it supports the Warping effect by calculating the final target point to reach the Target Location, which is similar to the MotionWarping plugin effect in UE
 
 
 
@@ -193,9 +171,9 @@ StartLocation与TargetLocation需要保证高度统一性，即如果都是按�
 
 
 
-多目标点版本的ApplyRootMotionSource_AnimationWarping_OneTarget，但是区别是需要通过动画通知配置Warping窗口，Notify中的FName变量需要与函数传入参数中的FName对应
+The multi-target version of ApplyRootMotionSource-AnimationWarping_oneTarget, but the difference is that the Warping window needs to be configured through animation notifications, and the FName variable in Notify needs to correspond to the FName in the function's input parameters
 
-Notify的用法非常类似 MotionWarping 的通知使用
+The usage of Notify is very similar to MotionWarping's notification usage
 
 
 
@@ -211,23 +189,23 @@ Notify的用法非常类似 MotionWarping 的通知使用
 
 #### UpdateDynamicMoveToTarget
 
-根据InstanceName更新ApplyRootMotionSource_DynamicMoveToForce中的目标
+Update the target in ApplyRootMotionSourceD_DynamicMoveToForce based on InstanceName
 
 #### UpdateDynamicMoveDuration
 
-根据InstanceName更新ApplyRootMotionSource_DynamicMoveToForce的持续时间
+Update the duration of ApplyRootMotionSourceD_DynamicMoveToForce based on InstanceName
 
 #### RemoveRootMotionSource
 
-根据InstanceName移除RMS实例
+Remove RMS instance based on InstanceName
 
 #### GetCurrentRootMotionSourceTime
 
-根据InstanceName获取RMS的当前时间和总共时间
+Retrieve the current and total time of RMS based on InstanceName
 
 #### IsRootMotionSourceValid
 
-根据InstanceName判断RMS是否有效/存在
+Determine if RMS is valid/exists based on InstanceName
 
 
 
@@ -237,13 +215,9 @@ Notify的用法非常类似 MotionWarping 的通知使用
 
 ### Task
 
-要使用Task，必须在使用的Character对象上挂在RMS组件
+Requires RMS component attached to Character: 
 
 ![image-20250410164719953](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410164719953.png)
-
-Task版本比Function版本一般会多参数 MovementMode，如下
-
-![image-20250410164706093](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410164706093.png)
 
 
 
@@ -253,17 +227,15 @@ Task版本比Function版本一般会多参数 MovementMode，如下
 
 ![image-20250410164744592](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410164744592.png)
 
-ApplyRootMotionSource_MoveToForce的Task版本
+Task version of ApplyRootMotionSource-MoveToForce
 
-- InReachedDistanceThread：小于此距离即完成
-
-
+- InReachedDistanceThread: Complete when the distance is less than this
 
 #### RMSTask_MoveToActor
 
 ![image-20250410164955992](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410164955992.png)
 
-ApplyRootMotionSource_DynamicMoveToForce的Task版本，但是目标是Actor，无需动态的设置TargetLocation
+Apply the Task version of RootMotionSource-Dynamic MoveToForce, but the target is the Actor and there is no need to dynamically set the Target Location
 
 
 
@@ -271,7 +243,7 @@ ApplyRootMotionSource_DynamicMoveToForce的Task版本，但是目标是Actor，�
 
 ![image-20250410165030987](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410165030987.png)
 
-ApplyRootMotionSource_MoveToForce_Parabola的Task版本
+Task version of ApplyRootMotionSource-MoveToForce_Parabola
 
 
 
@@ -281,7 +253,7 @@ ApplyRootMotionSource_MoveToForce_Parabola的Task版本
 
 ![image-20250410165148626](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410165148626.png)
 
-ApplyRootMotionSource_JumpForce的Task版本
+Task version of ApplyRootMotionSource_JumpForce
 
 
 
@@ -291,7 +263,7 @@ ApplyRootMotionSource_JumpForce的Task版本
 
 
 
-ApplyRootMotionSource_JumpForceV2的Task版本
+Task version of ApplyRootMotionSource_JumpForce V2
 
 
 
@@ -299,7 +271,7 @@ ApplyRootMotionSource_JumpForceV2的Task版本
 
 ![image-20250410165315898](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410165315898.png)
 
-ApplyRootMotionSource_PathMoveToForce的Task版本
+Task version of ApplyRootMotionSource_CathMoveToForce
 
 
 
@@ -309,7 +281,7 @@ ApplyRootMotionSource_PathMoveToForce的Task版本
 
 ![image-20250410170226621](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410170226621.png)
 
-ApplyRootMotionSource_PathMoveToForceV2的Task版本
+Apply RootMotionSource_CathMoveToForceV2 Task Version
 
 
 
@@ -317,31 +289,27 @@ ApplyRootMotionSource_PathMoveToForceV2的Task版本
 
 ![image-20250410170238023](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410170238023.png)
 
-Task版本的动画比较特殊，因为带有播放动画功能，下同
+The Task version of the animation is quite special because it has the function of playing animations, the same applies below
 
-动画必须是Montage，Montage使用的Sequence必须拥有RootMotion数据
+The animation must be Montage, and the Sequence used by Montage must have RootMotion data
 
-Montage包含的RMS特定的曲线，可以通过编辑器工具Bake曲线，如下图
+The RMS specific curves included in Montage can be edited using the Bake curve tool, as shown in the following figure
 
 ![image-20250410170356260](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410170356260.png)
 
-正常情况下应该有如下6条曲线
+Under normal circumstances, there should be the following 6 curves
 
 ![image-20250410170424481](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410170424481.png)
 
-另外，默认情况下，如果没有Bake曲线，在编辑器运行游戏也能自动Bake曲线到Montage资产上，通过项目设置中的RMS设置中的`bAutoBakeAnimationCurvesInEditor`可以关闭自动Bake
+In addition, by default, if there is no Bake curve, running the game in the editor can automatically Bake the curve onto the Montage asset. The 'bAutoBakeAnimationCurvesInEditor' option in the RMS settings of the project can be used to turn off automatic Bake
 
-> Bake操作会将Montage依赖的Sequence文件的EnableRootMotion关闭，并开启RootLock
+>The Bake operation will disable the Enabling RootMotion of the Sequence file that Montage depends on and enable RootLock
 >
-> 如果该Sequence有被其他地方使用请注意
+>If this sequence is used elsewhere, please be aware
 
+RMSTask_LayMontage plays Montage while retaining RootMotion displacement (through RootMotionSource)
 
-
-
-
-RMSTask_PlayMontage 播放Montage的同时保留了RootMotion位移（通过RootMotionSource的方式)
-
-可使用Additive模式，意味着在播放RootMotion动画的同时可以对其进行位移操作（传统PlayMontage并不可以)
+Additive mode can be used, which means that the RootMotion animation can be shifted while playing it (traditional PlayMontage cannot)
 
 
 
@@ -353,12 +321,12 @@ RMSTask_PlayMontage 播放Montage的同时保留了RootMotion位移（通过Root
 
 ![image-20250410171703723](https://raw.githubusercontent.com/VJien/img/master/imgimage-20250410171703723.png)
 
-ApplyRootMotionSource_AnimationWarping_OneTarget的Task版本，同样的会播放Montage
-
--  InLocalTarget: 目标点是否是本地空间的
-- InTargetIsFootLocation: 目标点是否是脚底的位置，因为一般查询目标点可能会是脚底的位置，所以需要区分是脚底位置还是ActorLocation
 
 
+The Task version of ApplyRootMotionSource-AnimationWarping_oneTarget will also play Montage
+
+-  InLocalTarget:  Is the target point in the local space
+-  InTargetIsFootLocation:  Whether the target point is the position of the sole of the foot, because generally querying the target point may be the position of the sole of the foot, so it is necessary to distinguish between the sole position and ActorLocation
 
 #### RMSTask_AnimWarpingAdvanced
 
@@ -366,9 +334,9 @@ ApplyRootMotionSource_AnimationWarping_OneTarget的Task版本，同样的会播�
 
 
 
-ApplyRootMotionSource_AnimationWarping_MultiTargets的Task版本
+Task version of ApplyRootMotionSource-AnimationWarping_SultiTargets
 
-演示
+demonstrate
 
 
 
